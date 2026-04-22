@@ -1,0 +1,113 @@
+# --- Estrutura de Dados ---
+avioes = [0] * 4
+assentos = [0] * 4
+reservas = []  # Lista para armazenar dicionários (registros)
+LIMITE_RESERVAS = 20
+
+# --- Funções de Apoio ---
+
+def cadastrar_avioes():
+    print("\n--- Cadastro de Aviões ---")
+    for i in range(4):
+        avioes[i] = input(f"Digite o número de identificação do avião {i+1}: ")
+    print("Aviões cadastrados com sucesso!")
+
+def cadastrar_assentos():
+    print("\n--- Cadastro de Assentos ---")
+    for i in range(4):
+        assentos[i] = int(input(f"Quantidade de assentos para o avião {avioes[i]}: "))
+    print("Assentos registrados com sucesso!")
+
+def reservar_passagem():
+    if len(reservas) >= LIMITE_RESERVAS:
+        print("\nErro: Limite de 20 reservas globais atingido!")
+        return
+
+    num_aviao = input("\nDigite o número do avião para a reserva: ")
+    
+    # Validação de Existência
+    if num_aviao not in avioes:
+        print("Este avião não existe!")
+        return
+    
+    # Localizar o índice do avião para checar assentos
+    indice = avioes.index(num_aviao)
+    
+    # Validação de Vagas
+    if assentos[indice] <= 0:
+        print("Não há assentos disponíveis para este avião!")
+        return
+    
+    # Confirmação
+    nome = input("Digite o nome do passageiro: ")
+    
+    # Criar o "registro" como um dicionário
+    nova_reserva = {
+        "numero_aviao": num_aviao,
+        "nome_passageiro": nome
+    }
+    
+    reservas.append(nova_reserva)
+    assentos[indice] -= 1  # Reduz a vaga
+    print("Reserva realizada com sucesso!")
+
+def consultar_por_aviao():
+    num_aviao = input("\nConsultar qual avião? ")
+    if num_aviao not in avioes:
+        print("Este avião não existe!")
+        return
+
+    print(f"Passageiros no avião {num_aviao}:")
+    encontrou = False
+    for res in reservas:
+        if res["numero_aviao"] == num_aviao:
+            print(f"- {res['nome_passageiro']}")
+            encontrou = True
+    
+    if not encontrou:
+        print("Não há reservas realizadas para este avião!")
+
+def consultar_por_passageiro():
+    nome = input("\nDigite o nome do passageiro para buscar: ")
+    encontrou = False
+    
+    for res in reservas:
+        if res["nome_passageiro"].lower() == nome.lower():
+            print(f"- Possui reserva no avião: {res['numero_aviao']}")
+            encontrou = True
+            
+    if not encontrou:
+        print("Não há reservas realizadas para este passageiro!")
+
+# --- Menu Principal ---
+
+def menu():
+    while True:
+        print("\n========== MENU SWEET FLIGHT ==========")
+        print("1. Registrar número dos aviões")
+        print("2. Registrar assentos disponíveis")
+        print("3. Reservar passagem aérea")
+        print("4. Consultar por avião")
+        print("5. Consultar por passageiro")
+        print("6. Encerrar sistema")
+        
+        opcao = input("Escolha uma opção: ")
+        
+        if opcao == '1':
+            cadastrar_avioes()
+        elif opcao == '2':
+            cadastrar_assentos()
+        elif opcao == '3':
+            reservar_passagem()
+        elif opcao == '4':
+            consultar_por_aviao()
+        elif opcao == '5':
+            consultar_por_passageiro()
+        elif opcao == '6':
+            print("Encerrando o sistema... Até logo!")
+            break
+        else:
+            print("Opção inválida!")
+
+# Iniciar o programa
+menu()

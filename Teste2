@@ -1,0 +1,154 @@
+# ================================================
+#             âœˆ  SWEET FLIGHT SYSTEM  âœˆ
+# ================================================
+
+# --- Estrutura de Dados ---
+avioes   = [None] * 4
+assentos = [0]    * 4
+reservas = []
+LIMITE_RESERVAS = 20
+
+# â”€â”€ Separador visual reutilizÃ¡vel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+SEP = "â”€" * 42
+
+def titulo(texto):
+    print(f"\n{'â”€'*5}  {texto}  {'â”€'*5}")
+
+# ================================================
+# CADASTROS
+# ================================================
+
+def cadastrar_avioes():
+    titulo("Cadastro de AviÃµes")
+    avioes[0] = input("  AviÃ£o 1 â€º identificaÃ§Ã£o: ")
+    avioes[1] = input("  AviÃ£o 2 â€º identificaÃ§Ã£o: ")
+    avioes[2] = input("  AviÃ£o 3 â€º identificaÃ§Ã£o: ")
+    avioes[3] = input("  AviÃ£o 4 â€º identificaÃ§Ã£o: ")
+    print("  âœ”  AviÃµes cadastrados com sucesso!")
+
+def cadastrar_assentos():
+    titulo("Cadastro de Assentos")
+    assentos[0] = int(input(f"  Assentos para {avioes[0]}: "))
+    assentos[1] = int(input(f"  Assentos para {avioes[1]}: "))
+    assentos[2] = int(input(f"  Assentos para {avioes[2]}: "))
+    assentos[3] = int(input(f"  Assentos para {avioes[3]}: "))
+    print("  âœ”  Assentos registrados com sucesso!")
+
+# ================================================
+# RESERVA  (Ãºnica ou mÃºltipla)
+# ================================================
+
+def _fazer_uma_reserva():
+    """LÃ³gica central de uma Ãºnica reserva. Retorna True se bem-sucedida."""
+    if len(reservas) >= LIMITE_RESERVAS:
+        print("  âœ–  Limite de 20 reservas globais atingido!")
+        return False
+
+    num_aviao = input("  NÃºmero do aviÃ£o: ").strip()
+
+    if num_aviao not in avioes:
+        print("  âœ–  AviÃ£o nÃ£o encontrado!")
+        return False
+
+    indice = avioes.index(num_aviao)
+
+    if assentos[indice] <= 0:
+        print("  âœ–  Sem assentos disponÃ­veis neste aviÃ£o!")
+        return False
+
+    nome = input("  Nome do passageiro: ").strip()
+    reservas.append({"numero_aviao": num_aviao, "nome_passageiro": nome})
+    assentos[indice] -= 1
+    print(f"  âœ”  Reserva de {nome} no aviÃ£o {num_aviao} confirmada!")
+    return True
+
+def reservar_passagem():
+    titulo("Reserva de Passagem")
+    print("  Deseja fazer:")
+    print("  [1] Uma reserva")
+    print("  [2] MÃºltiplas reservas")
+    modo = input("  Escolha: ").strip()
+
+    if modo == "1":
+        _fazer_uma_reserva()
+
+    elif modo == "2":
+        total = 0
+        while True:
+            print(f"\n  {SEP}")
+            ok = _fazer_uma_reserva()
+            if ok:
+                total += 1
+            continuar = input("  Adicionar outra reserva? [s/n]: ").strip().lower()
+            if continuar != "s":
+                break
+        print(f"\n  âœ”  {total} reserva(s) realizada(s).")
+
+    else:
+        print("  âœ–  OpÃ§Ã£o invÃ¡lida!")
+
+# ================================================
+# CONSULTAS
+# ================================================
+
+def consultar_por_aviao():
+    titulo("Consulta por AviÃ£o")
+    num_aviao = input("  NÃºmero do aviÃ£o: ").strip()
+
+    if num_aviao not in avioes:
+        print("  âœ–  AviÃ£o nÃ£o encontrado!")
+        return
+
+    passageiros = [r["nome_passageiro"] for r in reservas if r["numero_aviao"] == num_aviao]
+
+    if passageiros:
+        print(f"  Passageiros no aviÃ£o {num_aviao}:")
+        for nome in passageiros:
+            print(f"    â€¢ {nome}")
+    else:
+        print("  Nenhuma reserva para este aviÃ£o.")
+
+def consultar_por_passageiro():
+    titulo("Consulta por Passageiro")
+    nome = input("  Nome do passageiro: ").strip()
+    voos = [r["numero_aviao"] for r in reservas if r["nome_passageiro"].lower() == nome.lower()]
+
+    if voos:
+        print(f"  Reservas de {nome}:")
+        for voo in voos:
+            print(f"    â€¢ AviÃ£o {voo}")
+    else:
+        print("  Nenhuma reserva encontrada para este passageiro.")
+
+# ================================================
+# MENU
+# ================================================
+
+def menu():
+    while True:
+        print(f"\n  â•”{'â•'*38}â•—")
+        print(f"  â•‘{'âœˆ  SWEET FLIGHT  âœˆ':^38}â•‘")
+        print(f"  â• {'â•'*38}â•£")
+        print(f"  â•‘  1 â€º Registrar aviÃµes{'':<16}â•‘")
+        print(f"  â•‘  2 â€º Registrar assentos{'':<14}â•‘")
+        print(f"  â•‘  3 â€º Fazer reserva{'':<19}â•‘")
+        print(f"  â•‘  4 â€º Consultar por aviÃ£o{'':<13}â•‘")
+        print(f"  â•‘  5 â€º Consultar por passageiro{'':<8}â•‘")
+        print(f"  â•‘  6 â€º Encerrar{'':<24}â•‘")
+        print(f"  â•š{'â•'*38}â•")
+
+        opcao = input("  OpÃ§Ã£o: ").strip()
+
+        if   opcao == "1": cadastrar_avioes()
+        elif opcao == "2": cadastrar_assentos()
+        elif opcao == "3": reservar_passagem()
+        elif opcao == "4": consultar_por_aviao()
+        elif opcao == "5": consultar_por_passageiro()
+        elif opcao == "6":
+            print("\n  AtÃ© logo! âœˆ\n")
+            break
+        else:
+            print("  âœ–  OpÃ§Ã£o invÃ¡lida!")
+
+# â”€â”€ Iniciar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+menu()
